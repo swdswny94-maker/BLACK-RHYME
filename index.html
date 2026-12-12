@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLACK RHYME</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090a0e;color:#eee;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px 18px;background:#11131a;
+ border-bottom:1px solid #292b33;
+}
+.logo{font-size:30px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#c5a45c}
+header p{color:#999;font-size:13px}
+main{padding:18px;max-width:850px;margin:auto}
+h2{font-size:19px}
+.search{
+ width:100%;padding:16px;border-radius:12px;
+ background:#171922;border:1px solid #343640;
+ color:white;font-size:16px;outline:none;
+}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;
+ padding:17px 0;
+}
+.categories button{
+ flex-shrink:0;padding:11px 17px;
+ border:1px solid #383944;border-radius:20px;
+ background:#171922;color:#ddd;
+}
+.categories button.active{
+ background:#c5a45c;color:#111;
+}
+.section{margin-top:20px}
+.card{
+ background:#14161e;border:1px solid #30313a;
+ padding:17px;border-radius:13px;
+ margin:12px 0;cursor:pointer;
+}
+.card h3{margin:0 0 8px;color:#d2b777}
+.card p{color:#aaa;margin:0;font-size:13px}
+.poem{
+ display:none;background:#171922;
+ border:1px solid #343640;
+ border-radius:14px;padding:20px;
+ margin-top:20px;line-height:2.5;
+ white-space:pre-line;
+}
+.poem button{
+ padding:10px 17px;background:#c5a45c;
+ border:0;border-radius:8px;margin-top:12px;
+}
+footer{text-align:center;color:#777;padding:35px 10px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">BLACK <span>RHYME</span></div>
+ <p>مكتبة الشعر والأدب العالمي</p>
+</header>
+
+<main>
+ <h2>اكتشف عالم الشعر</h2>
+ <input class="search" id="search"
+ placeholder="ابحث عن شاعر أو قصيدة..."
+ oninput="render()">
+
+ <div class="categories">
+  <button class="active" onclick="filter('الكل',this)">الكل</button>
+  <button onclick="filter('عربي',this)">عربي</button>
+  <button onclick="filter('عالمي',this)">عالمي</button>
+  <button onclick="filter('حب',this)">حب</button>
+  <button onclick="filter('حزن',this)">حزن</button>
+  <button onclick="filter('حكمة',this)">حكمة</button>
+ </div>
+
+ <div class="section">
+  <h2>الشعراء والقصائد</h2>
+  <div id="list"></div>
+ </div>
+
+ <div class="poem" id="poem">
+  <h2 id="poemTitle"></h2>
+  <p id="poemText"></p>
+  <button onclick="closePoem()">عودة</button>
+ </div>
+</main>
+
+<footer>
+ BLACK RHYME © 2026
+ <p>حيث تتحول الكلمات إلى خلود</p>
+</footer>
+
+<script>
+const poems=[
+ {
+  poet:"المتنبي",
+  title:"الحكمة والشجاعة",
+  category:"عربي",
+  text:"شاعر عربي من أعظم شعراء العربية.\n\nقصائده وأبياته من التراث الأدبي العربي."
+ },
+ {
+  poet:"امرؤ القيس",
+  title:"الشعر الجاهلي",
+  category:"عربي",
+  text:"من أشهر شعراء العصر الجاهلي.\n\nاشتهر بالمعلقات والوصف والغزل."
+ },
+ {
+  poet:"محمود درويش",
+  title:"الشعر الحديث",
+  category:"عربي",
+  text:"شاعر فلسطيني بارز.\n\nتميّز شعره بالوطنية والإنسانية والتأمل."
+ },
+ {
+  poet:"William Shakespeare",
+  title:"الشعر الإنجليزي",
+  category:"عالمي",
+  text:"English poet and playwright.\n\nOne of the most influential writers in English literature."
+ },
+ {
+  poet:"عن الحياة",
+  title:"طريق الإنسان",
+  category:"حكمة",
+  text:"نمضي وتبقى من خطانا حكاية\nوتظل في قلب الزمان رواية\n\nهذه أبيات أصلية تجريبية لمكتبة BLACK RHYME."
+ },
+ {
+  poet:"عن الحب",
+  title:"رسالة إلى الغياب",
+  category:"حب",
+  text:"وفي صمت المسافات ألف كلمة\nوفي القلب حكايات لا تنتهي\n\nهذه أبيات أصلية تجريبية لمكتبة BLACK RHYME."
+ },
+ {
+  poet:"عن الحزن",
+  title:"ما وراء الصمت",
+  category:"حزن",
+  text:"خلف الهدوء حكاية لا تُقال\nوفي الذاكرة ألف سؤال\n\nهذه أبيات أصلية تجريبية لمكتبة BLACK RHYME."
+ }
+];
+
+let current="الكل";
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=document.getElementById("list");
+ list.innerHTML="";
+ poems.filter(p=>
+  (current==="الكل"||p.category===current)&&
+  (p.poet.toLowerCase().includes(q)||
+   p.title.toLowerCase().includes(q))
+ ).forEach(p=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const h=document.createElement("h3");
+  h.textContent=p.poet;
+  const desc=document.createElement("p");
+  desc.textContent=p.title+" • "+p.category;
+  card.append(h,desc);
+  card.onclick=()=>openPoem(p);
+  list.appendChild(card);
+ });
+ if(!list.children.length)
+  list.textContent="لا توجد نتائج.";
+}
+
+function filter(category,btn){
+ current=category;
+ document.querySelectorAll(".categories button")
+ .forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function openPoem(p){
+ document.getElementById("poemTitle").textContent=
+ p.poet+" | "+p.title;
+ document.getElementById("poemText").textContent=p.text;
+ document.getElementById("poem").style.display="block";
+ document.getElementById("poem").scrollIntoView();
+}
+
+function closePoem(){
+ document.getElementById("poem").style.display="none";
+}
+
+render();
+</script>
+</body>
+</html>
